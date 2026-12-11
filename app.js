@@ -3,7 +3,9 @@
    لا يوجد أي وسيط خارجي أو مزامنة سحابية. */
 
 /* ================= البيانات ================= */
-const KEY = 'appfactory/v1';
+const KEY = 'appfactory/v2';
+const OLD_KEY = 'appfactory/v1';
+const DRAFT_KEY = 'appfactory/draft';
 const PLATFORMS = ['أندرويد', 'ويب', 'الاتنين'];
 const LATE_DAYS = 14;
 const STAGE_SEED = [
@@ -58,21 +60,50 @@ function seedState() {
 const store = {
   state: seedState(),
   saveOk: true,
-  load() {
+  source: 'seed',        // file | local | seed
+  fileUpdatedAt: null,   // تاريخ آخر تحديث في data.json
+  baseUpdatedAt: null,   // تاريخ الملف اللي اتبنت عليه النسخة المحلية
+  dirty: false,          // فيه تعديلات محلية لسه مش في الملف
+
+  loadLocal() {
     try {
       const raw = localStorage.getItem(KEY);
-      if (!raw) return false;
-      const s = JSON.parse(raw);
-      if (!s || !Array.isArray(s.apps) || !Array.isArray(s.departments)) return false;
-      this.state = normalize(s);
-      return true;
+      if (raw) {
+        const box = JSON.parse(raw);
+        if (box && box.state && Array.isArray(box.state.apps)) {
+          this.state = normalize(box.state);
+          this.baseUpdatedAt = box.baseUpdatedAt || null;
+          this.fileUpdatedAt = box.fileUpdatedAt || null;
+          this.dirty = !!box.dirty;
+          this.source = 'local';
+          return true;
+        }
+      }
+      const old = localStorage.getItem(OLD_KEY);
+      if (old) {
+        const legacy = JSON.parse(old);
+        if (legacy && Array.isArray(legacy.apps)) {
+          this.state = normalize(legacy);
+          this.dirty = true;
+          this.source = 'local';
+          return true;
+        }
+      }
     } catch (e) {
-      return false;
+      /* تخزين مش متاح */
     }
+    return false;
   },
+
   save() {
     try {
-      localStorage.setItem(KEY, JSON.stringify(this.state));
+      localStorage.setItem(KEY, JSON.stringify({
+        v: 2,
+        state: this.state,
+        baseUpdatedAt: this.baseUpdatedAt,
+        fileUpdatedAt: this.fileUpdatedAt,
+        dirty: this.dirty,
+      }));
       this.saveOk = true;
       return true;
     } catch (e) {
@@ -80,6 +111,12 @@ const store = {
       return false;
     }
   },
+
+  markDirty() {
+    this.dirty = true;
+    return this.save();
+  },
+
   dept(id) { return this.state.departments.find((d) => d.id === id); },
   member(id) { return this.state.members.find((m) => m.id === id); },
   appsIn(stageId) { return this.state.apps.filter((a) => a.stageId === stageId); },
@@ -88,6 +125,7 @@ const store = {
     return this.state.apps.filter((a) => a.ownerId === role);
   },
 };
+
 
 function normalize(s) {
   s.version = 1;
@@ -159,6 +197,33 @@ function toast(msg) {
   clearTimeout(toast._t);
   toast._t = setTimeout(() => { el.hidden = true; }, 2600);
 }
+function fmtDateTime(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (isNaN(d)) return String(iso);
+  try {
+    return d.toLocaleString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  } catch (e) {
+    return d.toISOString().slice(0, 16).replace('T', ' ');
+  }
+}
+
+function updatedLine() {
+  if (store.source === 'seed') return 'لسه مفيش ملف بيانات — دي نسخة البداية';
+  if (!store.fileUpdatedAt) {
+    if (store.dirty) return 'نسخة محلية على الجهاز · عندك تعديلات لسه مش في الملف';
+    return 'نسخة محلية على الجهاز (ملف data.json مش متاح)';
+  }
+  const base = `آخر تحديث: ${fmtDateTime(store.fileUpdatedAt)}`;
+  if (store.dirty) return base + ' · عندك تعديلات محلية لسه مش في الملف';
+  return base;
+}
+
+function updatedLineHTML() {
+  const warn = store.dirty || !store.fileUpdatedAt;
+  return `<div class="tiny" id="updatedLine" style="margin-top:2px;color:${warn ? '#ffd58a' : 'var(--muted)'}">${esc(updatedLine())}</div>`;
+}
+
 function chipState() {
   const el = document.getElementById('saveChip');
   if (!el) return;
@@ -343,7 +408,10 @@ function renderDashboard(view) {
   view.innerHTML = `<div class="wrap">
     <div class="section">
       <div class="section-head">
-        <h2>مصنع التطبيقات</h2>
+        <div>
+          <h2>مصنع التطبيقات</h2>
+          ${updatedLineHTML()}
+        </div>
         <div class="row">
           <span class="hint">${esc(store.state.meta.note || '')}</span>
           <button class="btn primary" data-act="new-app">+ تطبيق جديد</button>
@@ -509,7 +577,8 @@ function renderSettings(view) {
     <div class="section">
       <div class="section-head"><h2>البيانات</h2><span class="hint">كل حاجة محفوظة في المتصفح بس</span></div>
       <div class="card stack">
-        <p class="small muted" style="margin:0">مفيش أي مزامنة سحابية أو وسيط خارجي. عشان تنقل بياناتك لجهاز تاني: صدّر ملف JSON من هنا واستورده هناك.</p>
+        <div class="small">${updatedLineHTML()}</div>
+        <p class="small muted" style="margin:0">مصدر البيانات الأساسي هو ملف <b>data.json</b> في المستودع، والتطبيق بيقراه كل مرة يفتح. أي تعديل بتعمله هنا بيتحفظ على الجهاز بس ومش بيرفع الملف — عشان تثبّته لكل الأجهزة صدّر JSON وحدّث بيه data.json في المستودع.</p>
         <div class="row">
           <button class="btn" data-act="export">تصدير JSON</button>
           <button class="btn" data-act="import">استيراد JSON</button>
@@ -528,7 +597,7 @@ function renderSettings(view) {
     store.state.meta.name = String(fd.get('name') || '').trim() || 'مصنع التطبيقات';
     store.state.meta.sub = String(fd.get('sub') || '').trim();
     store.state.meta.note = String(fd.get('note') || '').trim();
-    store.save();
+    store.markDirty();
     render();
     toast('تم حفظ بيانات المصنع');
   });
@@ -542,7 +611,7 @@ function renderSettings(view) {
       const data = JSON.parse(text);
       if (!data || !Array.isArray(data.apps) || !Array.isArray(data.departments)) throw new Error('bad');
       store.state = normalize(data);
-      store.save();
+      store.markDirty();
       render();
       toast('تم استيراد البيانات');
     } catch (e) {
@@ -734,7 +803,7 @@ function appForm(app, presetStage) {
       Object.assign(app, payload, { demo: false });
       toast('تم تحديث التطبيق');
     }
-    store.save();
+    store.markDirty();
     render();
     closePanel();
   }, isNew ? 'إضافة' : 'حفظ');
@@ -775,7 +844,7 @@ function memberForm(m) {
     };
     if (isNew) store.state.members.push({ id: uid('m'), ...payload });
     else Object.assign(m, payload);
-    store.save();
+    store.markDirty();
     render();
     closePanel();
     toast(isNew ? 'تمت إضافة العضو' : 'تم تحديث العضو');
@@ -798,7 +867,7 @@ function stageForm(d) {
     } else {
       Object.assign(d, payload);
     }
-    store.save();
+    store.markDirty();
     render();
     closePanel();
     toast(isNew ? 'تمت إضافة المرحلة' : 'تم تحديث المرحلة');
@@ -824,7 +893,7 @@ document.addEventListener('click', (e) => {
     if (!a) return;
     if (!confirm(`تحذف "${a.name}" نهائيًا؟`)) return;
     store.state.apps = store.state.apps.filter((x) => x.id !== id);
-    store.save(); closePanel(); render(); toast('تم حذف التطبيق');
+    store.markDirty(); closePanel(); render(); toast('تم حذف التطبيق');
   } else if (act === 'next-stage') {
     const a = store.state.apps.find((x) => x.id === id);
     if (!a) return;
@@ -832,7 +901,7 @@ document.addEventListener('click', (e) => {
     if (!nx) return;
     a.stageId = nx.id;
     a.updatedAt = today();
-    store.save(); render(); openAppPanel(id); toast(`اتنقل لـ ${nx.name}`);
+    store.markDirty(); render(); openAppPanel(id); toast(`اتنقل لـ ${nx.name}`);
   } else if (act === 'focus-stage') { location.hash = '#apps'; }
   else if (act === 'focus') {
     const kind = el.dataset.kind;
@@ -848,7 +917,7 @@ document.addEventListener('click', (e) => {
     store.state.members = store.state.members.filter((x) => x.id !== id);
     store.state.apps.forEach((a) => { if (a.ownerId === id) a.ownerId = ''; });
     if (role === id) role = 'owner';
-    store.save(); closePanel(); render(); toast('تم حذف العضو');
+    store.markDirty(); closePanel(); render(); toast('تم حذف العضو');
   } else if (act === 'new-stage') stageForm(null);
   else if (act === 'edit-stage') { const d = store.dept(id); if (d) stageForm(d); }
   else if (act === 'del-stage') {
@@ -860,7 +929,7 @@ document.addEventListener('click', (e) => {
     store.state.apps.forEach((a) => { if (a.stageId === id) a.stageId = fallback; });
     store.state.members.forEach((m) => { if (m.deptId === id) m.deptId = fallback; });
     store.state.departments = store.state.departments.filter((x) => x.id !== id);
-    store.save(); closePanel(); render(); toast('تم حذف المرحلة');
+    store.markDirty(); closePanel(); render(); toast('تم حذف المرحلة');
   } else if (act === 'export') {
     const data = JSON.stringify(store.state, null, 2);
     const blob = new Blob([data], { type: 'application/json' });
@@ -879,7 +948,7 @@ document.addEventListener('click', (e) => {
   } else if (act === 'reset') {
     if (!confirm('هتمسح كل التطبيقات والمراحل والأعضاء وترجع النموذج الأولي. متأكد؟')) return;
     store.state = seedState();
-    store.save(); role = 'owner'; render(); toast('تمت إعادة النموذج الأولي');
+    store.markDirty(); role = 'owner'; render(); toast('تمت إعادة النموذج الأولي');
   }
 });
 
@@ -897,10 +966,56 @@ document.addEventListener('keydown', (e) => {
 window.addEventListener('hashchange', render);
 
 /* ================= التشغيل ================= */
-try {
-  const had = store.load();
-  if (!had) store.save();
-} catch (e) {
-  store.saveOk = false;
+async function loadFromFile() {
+  try {
+    const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('http ' + res.status);
+    const data = await res.json();
+    if (!data || !Array.isArray(data.apps) || !Array.isArray(data.departments)) throw new Error('bad-shape');
+    return { data, updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : null };
+  } catch (e) {
+    return null;
+  }
 }
-render();
+
+async function boot() {
+  try {
+    store.loadLocal();
+  } catch (e) {
+    store.saveOk = false;
+  }
+  render();
+
+  const remote = await loadFromFile();
+  if (!remote) {
+    if (store.source !== 'local') store.source = 'seed';
+    render();
+    return;
+  }
+
+  const fileTime = remote.updatedAt;
+  const keepLocal = store.dirty && !!store.baseUpdatedAt && store.baseUpdatedAt === fileTime;
+
+  if (keepLocal) {
+    store.fileUpdatedAt = fileTime;
+    store.source = 'file';
+    store.save();
+    render();
+    return;
+  }
+
+  if (store.dirty && store.baseUpdatedAt && store.baseUpdatedAt !== fileTime) {
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(store.state)); } catch (e) { /* ignore */ }
+    toast('اتحدّث ملف البيانات — نسختك المحلية اتحفظت كمسودة');
+  }
+
+  store.state = normalize(remote.data);
+  store.baseUpdatedAt = fileTime;
+  store.fileUpdatedAt = fileTime;
+  store.dirty = false;
+  store.source = 'file';
+  store.save();
+  render();
+}
+
+boot();

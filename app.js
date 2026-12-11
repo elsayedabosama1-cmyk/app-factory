@@ -931,7 +931,7 @@ document.addEventListener('click', (e) => {
     store.state.departments = store.state.departments.filter((x) => x.id !== id);
     store.markDirty(); closePanel(); render(); toast('تم حذف المرحلة');
   } else if (act === 'export') {
-    const data = JSON.stringify(store.state, null, 2);
+    const data = JSON.stringify(Object.assign({}, store.state, { updatedAt: new Date().toISOString() }), null, 2);
     const blob = new Blob([data], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

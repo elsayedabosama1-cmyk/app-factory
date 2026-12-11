@@ -1,0 +1,182 @@
+{
+  "updatedAt": "2026-12-11T18:35:00+02:00",
+  "meta": {
+    "name": "مصنع التطبيقات",
+    "sub": "من الفكرة للمتجر",
+    "note": "مكتب افتراضي لإدارة بناء التطبيقات من الفكرة لحد المتجر."
+  },
+  "departments": [
+    {
+      "id": "st-ideas",
+      "name": "الأفكار",
+      "desc": "عصف ذهني وتحقق من الفكرة قبل أي كود",
+      "color": "#35d6b0"
+    },
+    {
+      "id": "st-design",
+      "name": "التصميم",
+      "desc": "واجهات وتجربة المستخدم",
+      "color": "#5aa9ff"
+    },
+    {
+      "id": "st-code",
+      "name": "البرمجة",
+      "desc": "بناء التطبيق وربط الوظائف",
+      "color": "#f5b642"
+    },
+    {
+      "id": "st-qa",
+      "name": "الاختبار والجودة",
+      "desc": "تجربة، أخطاء، وأداء",
+      "color": "#b07cff"
+    },
+    {
+      "id": "st-publish",
+      "name": "النشر والمتاجر",
+      "desc": "متطلبات المتجر ورفع النسخة",
+      "color": "#4dd0e1"
+    },
+    {
+      "id": "st-support",
+      "name": "التحديث والدعم",
+      "desc": "تحديثات وملاحظات المستخدمين",
+      "color": "#f26d6d"
+    }
+  ],
+  "members": [
+    {
+      "id": "m-owner",
+      "name": "السيد محمد",
+      "title": "المالك",
+      "type": "owner",
+      "deptId": "st-ideas",
+      "status": "متاح"
+    },
+    {
+      "id": "m-assist",
+      "name": "مساعد التخطيط",
+      "title": "مساعد",
+      "type": "assistant",
+      "deptId": "st-ideas",
+      "status": "متاح"
+    },
+    {
+      "id": "m-design",
+      "name": "مصمم الواجهات",
+      "title": "عضو فريق",
+      "type": "member",
+      "deptId": "st-design",
+      "status": "مشغول"
+    },
+    {
+      "id": "m-dev",
+      "name": "مطور التطبيقات",
+      "title": "عضو فريق",
+      "type": "member",
+      "deptId": "st-code",
+      "status": "مشغول"
+    },
+    {
+      "id": "m-qa",
+      "name": "مسؤول الجودة",
+      "title": "عضو فريق",
+      "type": "member",
+      "deptId": "st-qa",
+      "status": "متاح"
+    },
+    {
+      "id": "m-pub",
+      "name": "مسؤول النشر",
+      "title": "عضو فريق",
+      "type": "member",
+      "deptId": "st-publish",
+      "status": "متاح"
+    }
+  ],
+  "apps": [
+    {
+      "id": "a-nova",
+      "name": "NOVA AI",
+      "idea": "مساعد شخصي على أندرويد",
+      "platform": "أندرويد",
+      "stageId": "st-qa",
+      "updatedAt": "2026-12-10",
+      "notes": "الـAPK بيرفض يتركب على ريل مي، بنجرب نسخة من غير خدمة وصول.",
+      "link": "",
+      "ownerId": "m-qa",
+      "demo": false
+    },
+    {
+      "id": "a-photo",
+      "name": "منظف الصور (photo-cleaner)",
+      "idea": "تنظيم صور الجهاز ومسح المكرر",
+      "platform": "أندرويد",
+      "stageId": "st-qa",
+      "updatedAt": "2026-12-09",
+      "notes": "نسخة ١.١ بمسح في الخلفية مستنية تجربة على الجهاز.",
+      "link": "",
+      "ownerId": "m-qa",
+      "demo": false
+    },
+    {
+      "id": "a-montage",
+      "name": "MONTAGE STUDIO",
+      "idea": "محرر فيديو على أندرويد",
+      "platform": "أندرويد",
+      "stageId": "st-publish",
+      "updatedAt": "2026-12-08",
+      "notes": "الـAPK اتسلّم.",
+      "link": "",
+      "ownerId": "m-pub",
+      "demo": false
+    },
+    {
+      "id": "a-videomaker",
+      "name": "Video Maker",
+      "idea": "تطبيق فيديو أندرويد",
+      "platform": "أندرويد",
+      "stageId": "st-code",
+      "updatedAt": "2026-12-06",
+      "notes": "",
+      "link": "",
+      "ownerId": "m-dev",
+      "demo": false
+    },
+    {
+      "id": "a-factory",
+      "name": "مصنع التطبيقات",
+      "idea": "مكتب افتراضي لإدارة بناء التطبيقات",
+      "platform": "ويب",
+      "stageId": "st-publish",
+      "updatedAt": "2026-12-11",
+      "notes": "منشور على GitHub Pages.",
+      "link": "https://elsayedabosama1-cmyk.github.io/app-factory/",
+      "ownerId": "m-owner",
+      "demo": false
+    },
+    {
+      "id": "a-econ",
+      "name": "منصة مرصد الاقتصادية",
+      "idea": "منصة وداشبورد اقتصادي",
+      "platform": "ويب",
+      "stageId": "st-publish",
+      "updatedAt": "2026-12-05",
+      "notes": "شغالة ٢٤ ساعة على Cloudflare.",
+      "link": "",
+      "ownerId": "m-pub",
+      "demo": false
+    },
+    {
+      "id": "a-mersad-office",
+      "name": "مقر مرصد الافتراضي 3D",
+      "idea": "مكتب افتراضي لإدارة الشغل",
+      "platform": "ويب",
+      "stageId": "st-publish",
+      "updatedAt": "2026-12-11",
+      "notes": "منشور على GitHub Pages.",
+      "link": "https://elsayedabosama1-cmyk.github.io/mersad-office/",
+      "ownerId": "m-design",
+      "demo": false
+    }
+  ]
+}

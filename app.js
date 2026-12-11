@@ -979,12 +979,14 @@ async function loadFromFile() {
 }
 
 async function boot() {
+  let hadLocal = false;
   try {
-    store.loadLocal();
+    hadLocal = store.loadLocal();
   } catch (e) {
     store.saveOk = false;
   }
-  render();
+  // أول زيارة: منعرضش بيانات البداية قبل ما نجرّب الملف، عشان مايظهرش محتوى غلط لحظة.
+  if (hadLocal) render();
 
   const remote = await loadFromFile();
   if (!remote) {

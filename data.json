@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T18:35:00+02:00",
+  "updatedAt": "2026-12-11T19:20:00+02:00",
   "meta": {
     "name": "مصنع التطبيقات",
     "sub": "من الفكرة للمتجر",
@@ -176,6 +176,30 @@
       "notes": "منشور على GitHub Pages.",
       "link": "https://elsayedabosama1-cmyk.github.io/mersad-office/",
       "ownerId": "m-design",
+      "demo": false
+    },
+    {
+      "id": "a-econ-app",
+      "name": "مرصد الاقتصادية (تطبيق)",
+      "idea": "تطبيق يعرض أخبار منصة مرصد والأرقام (دهب/دولار/إيجي إكس) مع قراءة من غير نت.",
+      "platform": "أندرويد",
+      "stageId": "st-ideas",
+      "updatedAt": "2026-12-11",
+      "notes": "",
+      "link": "",
+      "ownerId": "",
+      "demo": false
+    },
+    {
+      "id": "a-tagammu-app",
+      "name": "التجمع (تطبيق)",
+      "idea": "تطبيق لأخبار وإعلانات حزب التجمع بالغربية وصفحة النائب، وخدمات المواطن.",
+      "platform": "أندرويد",
+      "stageId": "st-ideas",
+      "updatedAt": "2026-12-11",
+      "notes": "",
+      "link": "",
+      "ownerId": "",
       "demo": false
     }
   ]
